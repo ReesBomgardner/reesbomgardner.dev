@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { contactPageData } from "../src/content/contact/data";
 import { ROUTES } from "./helpers";
 
 // Server output only, so it runs once (the desktop project; see the config).
@@ -39,4 +40,26 @@ test("pages are sent with the security headers", async ({ request }) => {
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(headers["permissions-policy"]).toContain("camera=()");
   expect(headers["strict-transport-security"]).toContain("max-age=");
+});
+
+test("search results get the site's name and an icon Google takes", async ({
+  request,
+}) => {
+  const html = await (await request.get("/")).text();
+  const data = [
+    ...html.matchAll(
+      /<script type="application\/ld\+json"[^>]*>([^<]*)<\/script>/g,
+    ),
+  ].flatMap((m) => JSON.parse(m[1] ?? "{}")["@graph"] ?? []);
+  const site = data.find(
+    (item: { "@type": string }) => item["@type"] === "WebSite",
+  );
+  expect(site?.name).toBe(contactPageData.fullName);
+
+  // Google wants a square icon whose side is a multiple of 48px.
+  const icon = [
+    ...html.matchAll(/<link rel="icon" href="([^"]+)" sizes="(\d+)x\2"/g),
+  ].find((m) => Number(m[2]) % 48 === 0);
+  expect(icon, "an icon sized a multiple of 48px").toBeTruthy();
+  expect((await request.get(icon?.[1] ?? "")).status()).toBe(200);
 });

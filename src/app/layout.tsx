@@ -93,6 +93,12 @@ export const metadata: Metadata = {
       { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      // Google's results only take a square icon a multiple of 48px (or SVG).
+      {
+        url: "/android-chrome-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
     ],
     apple: [
       { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
@@ -100,8 +106,7 @@ export const metadata: Metadata = {
   },
 };
 
-const personJsonLd = {
-  "@context": "https://schema.org",
+const person = {
   "@type": "Person",
   name: contactPageData.fullName,
   jobTitle: contactPageData.role,
@@ -116,6 +121,16 @@ const personJsonLd = {
     addressRegion: contactPageData.location.region,
     addressCountry: contactPageData.location.country,
   },
+};
+
+// WebSite gives search results the site's name instead of the bare domain;
+// Person says who it's by.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: contactPageData.fullName, url: `${SITE_URL}/` },
+    person,
+  ],
 };
 
 export const viewport: Viewport = {
@@ -147,7 +162,7 @@ export default function RootLayout({
           type="application/ld+json"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON from the content files, with "<" escaped so no value can close the script tag
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
           }}
         />
       </head>
