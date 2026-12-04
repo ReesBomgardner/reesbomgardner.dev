@@ -17,7 +17,7 @@ export function ExperienceTimeline({ items }: ExperienceTimelineProps) {
           <MilestoneContent
             item={item}
             flipped={index % 2 === 1}
-            preload={index === 0}
+            eager={index === 0}
           />
         </div>
       ))}

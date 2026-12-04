@@ -8,6 +8,11 @@ interface ProjectPlateProps {
   frame: ProjectFrame;
   aspect?: string;
   sizes?: string;
+  /**
+   * Loads at once rather than when scrolled near. Not preloaded: the
+   * picture is in the page's HTML already, and a preload React adds during
+   * an in-site navigation stays in <head> on every page after.
+   */
   priority?: boolean;
 }
 
@@ -48,7 +53,6 @@ export function ProjectPlate({
                 src={img.src}
                 alt={img.alt}
                 fill
-                preload={priority && i === 0}
                 loading={priority ? "eager" : undefined}
                 sizes="(max-width: 768px) 28vw, 15vw"
                 className="object-cover object-top"
@@ -61,7 +65,6 @@ export function ProjectPlate({
           src={lead.src}
           alt={lead.alt}
           fill
-          preload={priority}
           loading={priority ? "eager" : undefined}
           sizes={sizes}
           // Whole, never cropped: a screenshot cut at its edges reads as a

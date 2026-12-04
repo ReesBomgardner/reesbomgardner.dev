@@ -350,7 +350,9 @@ export function Gallery({
                     height={imageSize(image).height}
                     sizes={slideSizes(aspectRatio(image))}
                     className={`w-auto h-full max-w-[65vw] sm:max-w-full rounded-2xl object-contain shadow-xl select-none bg-surface border border-rule [-webkit-touch-callout:default] ${pos === "center" ? "cursor-zoom-in" : "cursor-pointer"}`}
-                    preload={priority && index === 0}
+                    // Eager, not preloaded: the first picture is already in
+                    // the page's HTML, and a preload React adds on a client
+                    // navigation stays in <head> after leaving, unused.
                     loading={priority && index === 0 ? "eager" : undefined}
                     draggable={false}
                   />

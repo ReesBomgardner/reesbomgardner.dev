@@ -6,13 +6,14 @@ interface MilestonePhotoProps {
   alt: string;
   fit?: "cover" | "contain";
   onOpen?: () => void;
-  preload?: boolean;
+  /** Loads at once (the first photo); see ProjectPlate on why not preload. */
+  eager?: boolean;
   from?: "top" | "left" | "right";
 }
 
 /**
  * The phone and desktop copies of a photo share this `sizes`, so the browser
- * downloads (and preloads) a single file for both.
+ * downloads a single file for both.
  */
 const SIZES = "(max-width: 768px) 100vw, (max-width: 1920px) 42vw, 760px";
 
@@ -21,7 +22,7 @@ export function MilestonePhoto({
   alt,
   fit = "cover",
   onOpen,
-  preload = false,
+  eager = false,
   from = "top",
 }: MilestonePhotoProps) {
   const image = (
@@ -30,7 +31,7 @@ export function MilestonePhoto({
       alt={alt}
       fill
       sizes={SIZES}
-      preload={preload}
+      loading={eager ? "eager" : undefined}
       className={`[-webkit-touch-callout:default] ${
         fit === "contain"
           ? "object-contain p-[6%] drop-shadow-[0_18px_30px_rgb(0_0_0/0.25)]"

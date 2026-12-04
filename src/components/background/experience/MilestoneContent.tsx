@@ -14,13 +14,13 @@ import { caseStudyPath } from "@/lib/projectLink";
 interface MilestoneContentProps {
   item: ExperienceItem;
   flipped: boolean;
-  preload?: boolean;
+  eager?: boolean;
 }
 
 export function MilestoneContent({
   item,
   flipped,
-  preload = false,
+  eager = false,
 }: MilestoneContentProps) {
   const { open, lightbox } = useLightbox(item.images);
   const photo = item.images?.[0];
@@ -69,7 +69,7 @@ export function MilestoneContent({
                 alt={photo.alt}
                 fit={item.imageFit}
                 onOpen={() => open(0)}
-                preload={preload}
+                eager={eager}
               />
             </div>
           )}
@@ -119,7 +119,7 @@ export function MilestoneContent({
             alt={photo.alt}
             fit={item.imageFit}
             onOpen={() => open(0)}
-            preload={preload}
+            eager={eager}
             from={flipped ? "right" : "left"}
           />
         </div>

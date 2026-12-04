@@ -1,32 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
+import { settled } from "./helpers";
 
 // The other tests run with reduced motion, which turns the page transition
 // off. Here it runs, to check it always hands back a working page: nothing
 // left over, nothing still held or hidden.
 test.use({ reducedMotion: "no-preference" });
-
-/** Waits until the transition has finished and cleaned up. */
-async function settled(page: Page) {
-  await page.waitForFunction(
-    () => {
-      const root = document.documentElement;
-      const pageEl = document.querySelector<HTMLElement>("[data-page]");
-      return (
-        !root.hasAttribute("data-reveal-hold") &&
-        !!pageEl &&
-        !pageEl.style.scale &&
-        !pageEl.style.clipPath &&
-        !pageEl.style.visibility &&
-        // The nav chips have faded back in (400ms after the rest).
-        [...document.querySelectorAll<HTMLElement>("[data-nav-chip]")].every(
-          (chip) => !chip.style.opacity,
-        )
-      );
-    },
-    undefined,
-    { timeout: 6000 },
-  );
-}
 
 /** Anything the transition adds or changes that should be gone after. */
 async function leftovers(page: Page) {

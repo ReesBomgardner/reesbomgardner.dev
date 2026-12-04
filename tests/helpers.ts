@@ -87,3 +87,26 @@ export const isPhoneWidth = (page: Page) =>
  */
 export const showsDeckControls = (page: Page) =>
   (page.viewportSize()?.width ?? 1470) >= 1024;
+
+/** Waits until the transition has finished and cleaned up. */
+export async function settled(page: Page) {
+  await page.waitForFunction(
+    () => {
+      const root = document.documentElement;
+      const pageEl = document.querySelector<HTMLElement>("[data-page]");
+      return (
+        !root.hasAttribute("data-reveal-hold") &&
+        !!pageEl &&
+        !pageEl.style.scale &&
+        !pageEl.style.clipPath &&
+        !pageEl.style.visibility &&
+        // The nav chips have faded back in (400ms after the rest).
+        [...document.querySelectorAll<HTMLElement>("[data-nav-chip]")].every(
+          (chip) => !chip.style.opacity,
+        )
+      );
+    },
+    undefined,
+    { timeout: 6000 },
+  );
+}
