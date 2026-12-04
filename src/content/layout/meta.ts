@@ -9,15 +9,15 @@ const menuName = (path: string) =>
 export const pageMeta = {
   home: {
     title: `${fullName} | ${role}`,
-    description: `Portfolio of ${fullName}, ${role.toLowerCase()}.`,
+    description: `${fullName}, product designer and full-stack engineer. I design and build web and mobile apps, from the database to the interface.`,
   },
   projects: {
     title: menuName("/projects"),
-    description: `Portfolio showcase and technical projects by ${fullName}.`,
+    description: `Web, mobile and game projects by ${fullName}, including Portus, a self-hosted secure file transfer app, and a CMS-driven mobile app for Contentstack.`,
   },
   background: {
     title: menuName("/background"),
-    description: `Professional background, career timeline, and academic foundation of ${fullName}.`,
+    description: `Experience, education and involvement of ${fullName}, a Ball State Computer Science graduate with an Honors College diploma.`,
   },
   site: {
     description: `${fullName}, ${role.toLowerCase()} — selected work, background and contact.`,

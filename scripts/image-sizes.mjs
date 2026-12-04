@@ -84,10 +84,12 @@ function sizeOf(file) {
   return pngSize(b) ?? gifSize(b) ?? jpegSize(b) ?? webpSize(b) ?? avifSize(b);
 }
 
+// public/_img/ holds the build's resized copies (image-variants.mjs).
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    return entry.isDirectory() ? walk(path) : [path];
+    if (!entry.isDirectory()) return [path];
+    return path === join(publicDir, "_img") ? [] : walk(path);
   });
 }
 

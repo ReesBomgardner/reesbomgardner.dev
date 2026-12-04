@@ -63,3 +63,6 @@ dev.log
 /reports/
 /.stryker-tmp/
 AGENTS.md
+
+# Resized pictures, written by the build (scripts/image-variants.mjs)
+/public/_img/
