@@ -90,12 +90,16 @@ export function runPageTransition(
     else backdrop.style.backgroundColor = hex;
   };
 
-  // The whole screen (with what Safari keeps behind its toolbar) shrinks
-  // evenly about its middle, so all of it stays in view. k: 0 full screen,
-  // 1 fully a sheet.
-  const H = screenHeight();
+  // The visible page shrinks evenly about its middle, so the sheet's gaps
+  // are equal on every side. That's innerHeight, not 100lvh: lvh also counts
+  // room Safari's bars give back when they collapse, which can be at the top
+  // (iPhone with the address bar there: 874 vs 660) or nowhere on screen
+  // (iPad: 1023 vs 994), and then the sheet's bottom ran off the screen.
+  // Anything under a floating toolbar shows the colour around the sheet.
+  // k: 0 full screen, 1 fully a sheet.
+  const H = innerHeight;
   const W = shell.offsetWidth;
-  const mid = innerHeight / 2;
+  const mid = H / 2;
   const scaleAt = (k: number) => 1 - (1 - SHEET_SCALE) * k;
   const radiusAt = (k: number) => (SHEET_RADIUS * k) / scaleAt(k);
 
@@ -308,16 +312,6 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
     }
     return at(s, y1, y2);
   };
-}
-
-/** The full screen's height, with what Safari keeps behind its toolbar. */
-function screenHeight() {
-  const probe = document.createElement("div");
-  probe.style.cssText = "position:absolute;top:0;height:100lvh;width:1px";
-  document.body.append(probe);
-  const h = probe.getBoundingClientRect().height || innerHeight;
-  probe.remove();
-  return h;
 }
 
 const barsOverPage = () =>
