@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { contactPageData } from "@/content/contact/data";
 import { THEME_COLORS } from "@/lib/theme";
 
+// Written once at build time: the site is static files.
+export const dynamic = "force-static";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${contactPageData.fullName} | ${contactPageData.role}`,

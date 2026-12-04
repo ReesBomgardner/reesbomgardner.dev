@@ -1,0 +1,4 @@
+# A project without a case study opens on the Projects page.
+# Kept in step with src/content/projects/data.ts by tests/unit/redirects.spec.ts.
+/projects/hunted-game /projects?project=hunted-game 301
+/projects/personal-portfolio /projects?project=personal-portfolio 301

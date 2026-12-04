@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "reesbomgardner-dev",
+  "compatibility_date": "2026-12-01",
+  // The static site from `npm run build`. No Worker code: Cloudflare serves
+  // the files, applies public/_headers and public/_redirects, and answers
+  // unknown addresses with 404.html.
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}

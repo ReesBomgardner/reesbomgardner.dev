@@ -15,7 +15,7 @@ npm run dev        # http://localhost:3000
 | --- | --- |
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build |
-| `npm run start` | Serve the production build |
+| `npm run start` | Serve the built site the way Cloudflare does (Wrangler) |
 | `npm run typecheck` | Type-check the project |
 | `npm run lint` | Lint and check formatting (Biome) |
 | `npm run format` | Format all files (Biome) |
@@ -75,7 +75,7 @@ Moving between pages, the page shrinks into a sheet, is swapped for the next und
 
 ## Deploying
 
-The site is a standard Next.js app and deploys to Vercel (or any Node host) with `npm run build`. Before deploying, set `SITE_URL` in `src/content/contact/data.ts` to the production domain.
+The site is built as static files (`npm run build` writes `out/`) and served by Cloudflare Workers (`wrangler.jsonc`). `public/_headers` sets the security headers and `public/_redirects` sends projects without a case study to the Projects page. `npm start` serves `out/` locally the same way Cloudflare does, and the tests run against it. Every push to `main` deploys through Cloudflare's GitHub integration; `npm run deploy` deploys by hand.
 
 ## License
 

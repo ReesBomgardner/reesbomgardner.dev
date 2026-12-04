@@ -102,7 +102,10 @@ test("back mid-way ends it cleanly on the right page", async ({ page }) => {
   await page.goto("/");
   await settled(page);
   await page.locator('main a[href="/projects"]').first().click();
-  await page.waitForTimeout(150);
+  // Back as soon as the address has changed, while the transition is still
+  // playing. (A fixed wait raced the next page's data: back pressed before
+  // the address changes leaves the site, as it should.)
+  await expect(page).toHaveURL("/projects");
   await page.goBack();
   await expect(page).toHaveURL("/");
   await settled(page);

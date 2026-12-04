@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { CaseStudy } from "@/components/projects/case-study/CaseStudy";
 import { notFoundPage } from "@/content/layout/errors";
 import { pageMetadata } from "@/lib/metadata";
@@ -9,12 +9,15 @@ import {
   getNextProject,
   getProject,
   hasCaseStudy,
-  projectHref,
 } from "@/lib/projects";
 
 type ProjectPageProps = {
   params: Promise<{ id: string }>;
 };
+
+// Only case studies get a page. A project without one is redirected to the
+// Projects page by public/_redirects.
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return caseStudyProjects.map((project) => ({ id: project.slug }));
@@ -43,8 +46,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const { id } = await params;
   const project = getProject(id);
 
-  if (!project) notFound();
-  if (!hasCaseStudy(project)) permanentRedirect(projectHref(project));
+  if (!project || !hasCaseStudy(project)) notFound();
 
   return <CaseStudy project={project} next={getNextProject(project)} />;
 }
