@@ -1,0 +1,9 @@
+/* Screenshots show the pond's still (the same picture the site shows until
+   the live pond draws), not the live canvas, which differs frame to frame.
+   Unlayered, so these win over the site's utility classes. */
+[data-canvas-host] canvas {
+  visibility: hidden;
+}
+[data-canvas-still] {
+  opacity: 1;
+}

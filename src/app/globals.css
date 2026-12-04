@@ -1,0 +1,717 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --radius-photo: 0.1875rem;
+  --radius-phone: 0.625rem;
+  --radius-card: 1.875rem;
+}
+
+/* `static`: always written out, since plain CSS below uses them too, not
+   only the ease-* utilities. */
+@theme static {
+  /* The site's three curves (ease-slide, ease-glide, ease-settle):
+     slide   things that move or resize when you act (menu lines, the
+             filter and dossier markers, the education cards);
+     glide   things rising into place (reveals);
+     settle  slow start, long soft finish (link underlines, reveal clips).
+     lib/reveal.ts and the page transition read them from here. */
+  --ease-slide: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glide: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-settle: cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-general-sans);
+  --font-serif: var(--font-castoro);
+
+  /* Tracking: two values, for serif display type only. None under 24px. */
+  --tracking-display: -0.02em;
+  --tracking-poster: -0.035em;
+
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-ink-5: var(--ink-5);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-vivid: var(--accent-vivid);
+  --color-accent-soft: var(--accent-soft);
+  --color-wash: var(--wash);
+  --color-wash-strong: var(--wash-strong);
+  --color-scrim: var(--scrim);
+}
+
+/* Colours are OKLCH. lib/theme.ts's THEME_COLORS holds the paper in hex
+   (the toolbar tint and the manifest need hex); the unit test keeps it in
+   step. Contrast on paper, measured (WCAG 2; text needs 4.5:1, 24px and up
+   3:1), checked by the unit test:
+     light  ink 16.1  ink-2 6.6  ink-3 5.2  ink-5 3.4  accent 5.2  vivid 4.3
+     dark   ink 16.1  ink-2 11.6 ink-3 9.2  ink-4 4.8  ink-5 3.4  accent 5.7  vivid 4.3
+   Don't put faint opacity on text (text-ink/35, /40…): it falls under
+   4.5:1; use ink-2 or ink-3. ink-4 and ink-5 are only for the unselected
+   tabs (ink-4 small, on paper only; ink-5 24px and up). accent-vivid is for
+   marks and type of 24px or more only. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --paper: oklch(0.952 0.016 75);
+  --surface: oklch(0.922 0.021 75);
+  --ink: oklch(0.19 0.012 70);
+  --ink-2: oklch(0.444 0.013 71.7);
+  --ink-3: oklch(0.499 0.014 72);
+  /* the same as ink-3 here: it can't be quieter and keep 4.5:1 */
+  --ink-4: var(--ink-3);
+  --ink-5: oklch(0.601 0.014 72.7);
+  --rule: oklch(0.856 0.015 74.4);
+  --rule-strong: oklch(0.759 0.015 73.7);
+  --accent: oklch(0.49 0.12 145);
+  --accent-vivid: oklch(0.53 0.125 145);
+  --shadow-chip: 0 8px 24px -14px rgb(0 0 0 / 0.35);
+  --shadow-plate: 0 24px 48px -24px rgb(0 0 0 / 0.45);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: oklch(0.19 0.012 70);
+  --surface: oklch(0.238 0.016 70);
+  --ink: oklch(0.952 0.016 75);
+  --ink-2: oklch(0.847 0.015 74.3);
+  --ink-3: oklch(0.78 0.015 73.9);
+  --ink-4: oklch(0.607 0.014 72.7);
+  --ink-5: oklch(0.52 0.014 72.2);
+  --rule: oklch(0.466 0.013 71.8);
+  --rule-strong: oklch(0.582 0.014 72.6);
+  --accent: oklch(0.64 0.1 145);
+  --accent-vivid: oklch(0.57 0.1 145);
+  --shadow-chip: 0 8px 24px -14px rgb(0 0 0 / 0.7);
+  --shadow-plate: 0 24px 48px -24px rgb(0 0 0 / 0.75);
+}
+
+:root {
+  --accent-soft: color-mix(in oklab, var(--accent-vivid) 6%, var(--paper));
+  --wash: color-mix(in oklab, var(--surface) 50%, transparent);
+  --wash-strong: color-mix(in oklab, var(--surface) 80%, transparent);
+  --scrim: color-mix(in oklab, var(--ink) 25%, transparent);
+}
+
+/* Shown while General Sans loads: Arial resized to General Sans's measured
+   width and line metrics (regular weight), so text doesn't shift when the
+   real font arrives. */
+@font-face {
+  font-family: "General Sans Fallback";
+  src: local("Arial");
+  size-adjust: 101.11%;
+  ascent-override: 99.89%;
+  descent-override: 23.74%;
+  line-gap-override: 9.89%;
+}
+
+/* Castoro's stand-in for italics. next/font defines "castoro Fallback" from
+   Times New Roman's upright face only, so italic text fell back to a slanted
+   upright, ~9% wider than Castoro Italic: big italic type (the home page's
+   name) overflowed until the font arrived. This adds the italic face to the
+   same family: Times New Roman Italic resized to Castoro Italic's measured
+   width (107%), with the line metrics next/font uses for Castoro rescaled to
+   match. If next/font renames its fallback family, rename this with it. */
+@font-face {
+  font-family: "castoro Fallback";
+  font-style: italic;
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+  size-adjust: 107%;
+  ascent-override: 70.56%;
+  descent-override: 22.89%;
+  line-gap-override: 30.84%;
+}
+
+html {
+  min-height: 100%;
+  overflow-y: scroll;
+  overscroll-behavior-y: none;
+  background-color: var(--paper);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--ink) 22%, transparent) transparent;
+}
+
+/* Proportional scaling. On desktop-width windows every page is laid out for
+   a 1470 × 860 window (a 14.7" laptop's browser) and scaled as a whole to fit
+   the window: by its width or its height, whichever is tighter. So the pages
+   look the same on any screen of that shape, and a short, wide window shrinks
+   them rather than cutting things off. Everything sized in rem follows.
+   Narrower (more vertical) windows switch to the tablet/phone layouts at
+   16px; 14px is the floor so text never gets too small. */
+:root {
+  --design-width: 1470;
+  --design-height: 860;
+}
+html {
+  @media (min-width: 64rem) {
+    font-size: max(
+      14px,
+      min(100vw * 16 / var(--design-width), 100svh * 16 / var(--design-height))
+    );
+  }
+}
+
+body {
+  min-height: 100%;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  background-color: var(--paper);
+}
+
+@utility page-width {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  @media (min-width: 80rem) {
+    max-width: 80rem;
+  }
+}
+
+@utility page-gutter {
+  padding-inline: 1rem;
+  @media (min-width: 40rem) {
+    padding-inline: clamp(1.5rem, 5vw, 6rem);
+  }
+}
+
+/* ---- Type roles. Castoro (the serif) is for display type only, 24px and
+   up (names, titles, leads, dates, step headings); General Sans does the
+   rest, so every page reads the same way. Sizes are set where they're used,
+   except type-date, which is the same everywhere. ---- */
+
+/* A period on a timeline (Fall 2025 – Spring 2026): a large serif marker in
+   the vivid accent, sitting on the line like a chapter number. Always 24px
+   or more, which is what lets it use --accent-vivid. */
+@utility type-date {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  font-variant-numeric: lining-nums;
+  color: var(--accent-vivid);
+  @media (min-width: 48rem) {
+    font-size: 1.75rem;
+  }
+  @media (min-width: 80rem) {
+    font-size: 2rem;
+  }
+}
+
+@utility type-step {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.75rem;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  @media (min-width: 64rem) {
+    font-size: 2.25rem;
+  }
+}
+
+/* Touch screens: grows a control's tappable area to at least 44 × 44px
+   (Apple's minimum, and WCAG 2.5.5) with an invisible layer around it, so
+   nothing changes visually. Mouse and trackpad users get the control's real
+   size. The element must be positioned (relative, absolute or fixed), since
+   the layer is placed against it.
+
+   Where controls sit closer together than that, cap the layer so it never
+   overlaps a neighbour's (a tap in the overlap would go to the wrong one):
+   --touch-w / --touch-h set the size to grow to; 0px leaves that side alone. */
+@utility touch-target {
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - var(--touch-h, 44px)) / 2));
+      inset-inline: min(0px, calc((100% - var(--touch-w, 44px)) / 2));
+    }
+  }
+}
+
+/* ---- Hover rules, in one place. What acts on the site turns the accent;
+   what leaves it (links that open another site) turns full ink. Keyboard
+   focus looks the same as hover, and so does a press on a touch screen. They set only the colours: add the
+   element's own transition (transition-colors, or the underline's).
+   Plain rules in the utilities layer, so they beat the element's resting
+   colour (text-ink-2 and the like); @utility skips a rule set with nothing
+   at its top level. ---- */
+@layer utilities {
+  .link-internal:focus-visible {
+    color: var(--accent);
+  }
+
+  .link-external:focus-visible {
+    color: var(--ink);
+  }
+
+  /* A button (round or pill): its icon and text turn the accent, and so
+     does its border, at 45%. Mixed in oklab, as Tailwind mixes the resting
+     border (border-rule), so the fade between them stays in one space. */
+  .control:focus-visible {
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  }
+
+  .link-internal,
+  .link-external,
+  .control {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The link that started a page transition (data-pressed, set by
+     PageTransitions): it keeps its hover state, fully drawn and with no
+     animation, so the page copy that shrinks away shows what was chosen
+     instead of a half-drawn line. */
+  .link-internal[data-pressed] {
+    color: var(--accent);
+  }
+
+  @media (hover: none) {
+    .link-internal:active {
+      color: var(--accent);
+      transition-duration: 0s;
+    }
+    .link-external:active {
+      color: var(--ink);
+      transition-duration: 0s;
+    }
+    .control:active {
+      color: var(--accent);
+      border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+      transition-duration: 0s;
+    }
+  }
+
+  @media (hover: hover) {
+    .link-internal:hover {
+      color: var(--accent);
+    }
+    .link-external:hover {
+      color: var(--ink);
+    }
+    .control:hover {
+      color: var(--accent);
+      border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+    }
+  }
+}
+
+@utility chip-flat {
+  border: 1px solid var(--rule);
+  background-color: color-mix(in oklab, var(--paper) 80%, transparent);
+  backdrop-filter: blur(12px);
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--paper);
+    backdrop-filter: none;
+  }
+}
+
+@utility chip {
+  @apply chip-flat;
+  box-shadow: var(--shadow-chip);
+}
+
+/* Tailwind v4 dropped the pointer cursor on buttons; bring it back for
+   anything clickable. In the base layer, so classes like cursor-zoom-in
+   and focus-visible:outline-none still win. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-serif {
+    text-wrap: balance;
+  }
+
+  p,
+  article {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  h1[tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+}
+
+/* Entrance animations.
+
+   .rise plays once on load, in CSS, so it starts before the
+   page's scripts arrive; --delay staggers them.
+
+   Everything else (.reveal, .reveal-fade, .reveal-line, .reveal-rule,
+   .reveal-media and <SplitText>) plays as it scrolls into view, driven by
+   the script in lib/reveal.ts. That script marks the page with data-reveal,
+   which is what hides them below; without it (no JavaScript, reduced motion)
+   they simply show. Use .reveal-fade on anything the Background timeline
+   measures, since a moving element would shift the measurements. */
+/* The side a reveal starts from (see lib/reveal.ts). Registered so it
+   doesn't inherit: setting it on a picture never turns the text inside a
+   row sideways. */
+@property --reveal-from {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --reveal-shift {
+  syntax: "*";
+  inherits: false;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+/* If the page's scripts are slow to arrive, large type that is waiting to be
+   split into lines fades in on its own rather than staying hidden. */
+@keyframes split-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+@layer components {
+  .stack-list {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.25em;
+  }
+
+  .stack-list > li {
+    white-space: nowrap;
+  }
+
+  .stack-list > li:not(:last-child)::after {
+    /* "/ """: the dot's alternative text is empty, so screen readers skip
+       it (Safari 17.4+, Firefox 128+, Chrome 77+; older browsers drop the
+       rule and show the items without dots). */
+    content: "·" / "";
+    padding-inline: 0.5em;
+    color: var(--ink-3);
+  }
+
+  .rise {
+    animation: rise 1.2s var(--ease-glide) var(--delay, 0s) both;
+  }
+
+  .split-mask {
+    display: block;
+    clip-path: inset(-0.35em -0.5em -0.16em -0.5em);
+  }
+
+  .reveal-rule {
+    transform-origin: left center;
+  }
+
+  /* A text link's underline: it draws in from the left on hover and leaves
+     to the right, in the text's colour (so a link that turns accent on hover
+     gets an accent line). Put it on the label itself; it also responds when
+     an enclosing .group (a link with an arrow) is hovered or focused, and
+     stays drawn on the current page's link (aria-current="page").
+
+     Its line is set by three properties, so a variant changes only those
+     (see .menu-underline): --underline-color, --underline-size (thickness)
+     and --underline-lift (how far above the foot of the line box it sits).
+
+     It transitions its own colour too, so don't add transition-colors to the
+     same element: that utility replaces this transition and the line would
+     snap instead of drawing. */
+  .link-underline {
+    --underline-color: currentColor;
+    --underline-size: 1px;
+    --underline-lift: 0px;
+    background:
+      linear-gradient(var(--underline-color), var(--underline-color)) no-repeat
+      100% calc(100% - var(--underline-lift)) / 0 var(--underline-size);
+    padding-bottom: 0.125em;
+    transition:
+      background-size 0.6s var(--ease-settle),
+      color 0.3s ease;
+  }
+
+  .link-underline:hover,
+  .link-underline:focus-visible,
+  .group:hover .link-underline,
+  .group:focus-visible .link-underline,
+  [aria-current="page"] .link-underline,
+  [data-pressed] .link-underline {
+    background-position-x: 0;
+    background-size: 100% var(--underline-size);
+  }
+
+  /* Pressed: no draw (see .link-internal[data-pressed]). On touch screens,
+     never a draw: a tap is over before the line could finish, so the line
+     appears whole with the press's colour change. */
+  [data-pressed] .link-underline {
+    transition: none;
+  }
+
+  @media (hover: none) {
+    .link-underline {
+      transition: color 0.3s ease;
+    }
+  }
+
+  /* The email address, the site's main call to action, and links inside
+     running text (RichText), which are the colour of the words around them:
+     .link-underline's line (same draw and timing), over a faint track that is
+     always there to show it is a link. Use both classes: "link-underline
+     link-underline-persistent". The drawn line is in the text's colour, so
+     with hover:text-accent on the link (a utility, which is what lets it
+     beat a text-ink utility) the text and the line both turn accent. On
+     hover, .link-underline's size and position apply to both layers; the
+     track is already full width, so only the line moves. */
+  .link-underline-persistent {
+    background:
+      linear-gradient(var(--underline-color), var(--underline-color)) no-repeat
+      100% calc(100% - var(--underline-lift)) / 0 var(--underline-size),
+      linear-gradient(var(--rule-strong), var(--rule-strong)) no-repeat 0 100% /
+      100% var(--underline-size);
+    padding-bottom: 0.15em;
+  }
+
+  /* The menu's page names: .link-underline's line (same draw, timing and
+     current-page state), thicker, in the accent, and lifted to sit just
+     under the letters. Use both classes: "link-underline menu-underline".
+
+     A drawn line can't skip descenders the way a text underline does
+     (text-decoration-skip-ink), so it gets the gaps the standard way: each
+     letter has a thin halo in the panel's colour (text shadows, painted
+     under the letters but over the line), which hides the line where a j,
+     g, p or y crosses it. The halo must match what's behind the menu, a flat
+     --paper; over a picture or a gradient it would show.
+
+     Two even rings, eight directions each at 0.04em and 0.08em, so curved
+     and flat strokes get the same clearance on every side. The line's top
+     is 0.11em under the baseline and the rings reach 0.08em, so letters that
+     only sit on the baseline never touch it. Then a few shadows going up
+     only (0.12-0.16em) fill the inside of the g's closed lower loop, where
+     the rings don't reach; going up, they can't reach any other letter's
+     line. */
+  .menu-underline {
+    --underline-color: var(--accent);
+    --underline-size: 0.05em;
+    --underline-lift: 0.12em;
+    --gap: var(--paper);
+    padding-bottom: 0;
+    text-shadow:
+      0.04em 0 var(--gap),
+      -0.04em 0 var(--gap),
+      0 0.04em var(--gap),
+      0 -0.04em var(--gap),
+      0.028em 0.028em var(--gap),
+      -0.028em 0.028em var(--gap),
+      0.028em -0.028em var(--gap),
+      -0.028em -0.028em var(--gap),
+      0.08em 0 var(--gap),
+      -0.08em 0 var(--gap),
+      0 0.08em var(--gap),
+      0 -0.08em var(--gap),
+      0.057em 0.057em var(--gap),
+      -0.057em 0.057em var(--gap),
+      0.057em -0.057em var(--gap),
+      -0.057em -0.057em var(--gap),
+      0 -0.12em var(--gap),
+      0 -0.16em var(--gap),
+      0.04em -0.14em var(--gap),
+      -0.04em -0.14em var(--gap);
+  }
+
+  /* The RB monogram: capitals with no descenders sit high in their line, so
+     the box is trimmed to the capitals and the baseline and centres them
+     exactly. Browsers without text-box get a measured nudge instead. */
+  .monogram-trim {
+    text-box: trim-both cap alphabetic;
+  }
+
+  @supports not (text-box: trim-both cap alphabetic) {
+    .monogram-trim {
+      transform: translateY(0.1em);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .link-underline {
+      transition: none;
+    }
+  }
+
+  /* ---- The education deck (components/background/education) ----
+
+     Desktop (.ribbon-deck): the cards sit in a row; the open one is
+     --active-w wide and the rest are --pillar-w pillars. Both widths come
+     from the row's own width (container query units), so they add up to
+     the row exactly at any window size. Every card's contents are laid out
+     at --active-w whether it's open or not, which means:
+       - the row is as tall as the longest card (no fixed minimum), so
+         nothing is ever cut off and no card is padded out;
+       - switching cards never changes the row's height;
+       - opening is just the card's width growing over contents that are
+         already in place (no reflow, no scaling, corners stay round).
+     --deck-count is set inline from the number of cards. */
+  .ribbon-deck {
+    --deck-gap: 0.875rem;
+    --pillar-w: clamp(4.5rem, 11cqw, 8.5rem);
+    --active-w: calc(
+      100cqw -
+      (var(--deck-count, 4) - 1) *
+      (var(--pillar-w) + var(--deck-gap))
+    );
+    container-type: inline-size;
+    gap: var(--deck-gap);
+    @media (min-width: 64rem) {
+      --deck-gap: 1rem;
+    }
+  }
+
+  .ribbon-card {
+    flex: none;
+    width: var(--pillar-w);
+    transition:
+      width 0.6s var(--ease-slide),
+      border-color 0.3s,
+      background-color 0.3s,
+      box-shadow 0.3s;
+  }
+
+  .ribbon-card[data-active="true"] {
+    width: var(--active-w);
+  }
+
+  .ribbon-panel {
+    width: calc(var(--active-w) - 2px);
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+  }
+
+  .ribbon-card[data-active="true"] > .ribbon-panel {
+    opacity: 1;
+    transition: opacity 0.45s ease 0.16s;
+  }
+
+  .ribbon-pillar {
+    opacity: 1;
+    transition: opacity 0.35s ease 0.28s;
+  }
+
+  .ribbon-card[data-active="true"] > .ribbon-pillar {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease-out;
+  }
+
+  .ribbon-fold-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.52s var(--ease-slide);
+  }
+
+  .ribbon-fold[data-active="true"] > .ribbon-fold-body {
+    grid-template-rows: 1fr;
+  }
+
+  .ribbon-fold-inner {
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+  }
+
+  .ribbon-fold[data-active="true"] .ribbon-fold-inner {
+    opacity: 1;
+    transition: opacity 0.4s ease 0.12s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon-card,
+    .ribbon-panel,
+    .ribbon-pillar,
+    .ribbon-fold-body,
+    .ribbon-fold-inner,
+    .ribbon-card[data-active="true"] > .ribbon-panel,
+    .ribbon-card[data-active="true"] > .ribbon-pillar,
+    .ribbon-fold[data-active="true"] .ribbon-fold-inner {
+      transition: none;
+    }
+  }
+
+  @media screen {
+    :root[data-reveal] :is(.reveal, .reveal-fade):not([data-revealed]) {
+      opacity: 0;
+    }
+
+    :root[data-reveal] .reveal-line:not([data-revealed]) {
+      opacity: 0;
+      transform: translateY(calc(100% + 0.6em));
+    }
+
+    :root[data-reveal] .reveal-rule:not([data-revealed]) {
+      transform: scaleX(0);
+    }
+
+    :root[data-reveal] .reveal-media {
+      clip-path: inset(100% 0 0 0);
+    }
+
+    :root[data-reveal] [data-split="pending"] {
+      opacity: 0;
+      animation: split-fallback 0.8s ease 2.5s forwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise {
+      animation: none;
+    }
+  }
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 24%, transparent);
+  color: var(--ink);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--ink) 20%, transparent);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--ink) 36%, transparent);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

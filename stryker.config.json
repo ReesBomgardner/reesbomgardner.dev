@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "command",
+  "commandRunner": { "command": "npm run test:unit" },
+  "coverageAnalysis": "off",
+  "mutate": [
+    "src/lib/projects.ts",
+    "src/lib/emailFit.ts",
+    "src/lib/textWidth.ts",
+    "src/lib/validateContent.ts",
+    "src/components/pond/simulation.ts"
+  ],
+  "ignorePatterns": [
+    ".backups",
+    ".next",
+    ".lighthouse",
+    "playwright-report",
+    "test-results",
+    "out"
+  ],
+  "reporters": ["clear-text", "progress", "html"],
+  "htmlReporter": { "fileName": "reports/mutation/index.html" },
+  "concurrency": 2,
+  "timeoutMS": 60000
+}
